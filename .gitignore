@@ -1,0 +1,87 @@
+# ==========================================
+# CONFIDENTE DIGITAL - GITIGNORE
+# ==========================================
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Variables de entorno y secretos
+.env
+.env.*
+*.env
+!.env.example
+*.pem
+*.key
+*.pfx
+secrets/
+
+# Bases de datos locales
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.dump
+
+# Documentos y datos institucionales
+*.pdf
+datos/
+rag/documentos/
+docker/02-vectores.sql
+
+# Docker local
+compose.local*.yaml
+compose.test.yaml
+
+# Respaldos
+backups/
+*.bak
+*.backup
+*.zip
+*.tar.gz
+
+# .NET / Blazor
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+.pub-cache/
+.pub/
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+
+# Editores
+.vscode/
+.idea/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Registros y archivos temporales
+*.log
+*.tmp
+temp/
+logs/

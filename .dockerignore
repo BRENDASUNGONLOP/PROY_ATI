@@ -1,0 +1,53 @@
+# Control de versiones
+.git
+.gitignore
+.github/
+
+# Python
+venv/
+.venv/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secretos
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.pfx
+secrets/
+
+# Datos locales e institucionales
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/*.pdf
+datos/
+rag/documentos/
+docker/02-vectores.sql
+
+# Respaldos
+backups/
+**/*.bak
+**/*.dump
+**/*.zip
+**/*.tar.gz
+
+# Frontend
+Confidente.Web/
+frontend/
+
+# Configuraciones locales
+.vscode/
+.idea/
+compose.local*.yaml
+compose.test.yaml
+
+# Archivos temporales
+**/*.log
+**/*.tmp

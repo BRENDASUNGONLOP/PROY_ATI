@@ -1,0 +1,242 @@
+import 'package:flutter/material.dart';
+import '../widgets/left_branding_panel.dart';
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  String _selectedRole = 'Estudiante';
+  bool _rememberMe = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF1E1E1E),
+      body: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 1050, maxHeight: 680),
+          margin: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Row(
+            children: [
+              // Panel Izquierdo reutilizado
+              const Expanded(
+                flex: 11,
+                child: LeftBrandingPanel(
+                  badgeText: 'ESPACIO DE APRENDIZAJE',
+                ),
+              ),
+
+              // Panel Derecho (Login)
+              Expanded(
+                flex: 10,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 32),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text(
+                        'Portal de ATI',
+                        style: TextStyle(
+                          color: Color(0xFF265C42),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Bienvenido de\nnuevo',
+                        style: TextStyle(
+                          color: Color(0xFF1E4D36),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 32,
+                          height: 1.15,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Ingresa tus datos para continuar con tus consultas.',
+                        style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Selecciona tu tipo de cuenta',
+                        style: TextStyle(
+                          color: Color(0xFF265C42),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          _buildRoleButton('Estudiante', Icons.school_outlined),
+                          const SizedBox(width: 8),
+                          _buildRoleButton('Tutor profesor', Icons.person_outline),
+                          const SizedBox(width: 8),
+                          _buildRoleButton('Administrador', Icons.shield_outlined),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      const Text('Correo electrónico', style: TextStyle(fontSize: 13)),
+                      const SizedBox(height: 6),
+                      TextField(
+                        decoration: InputDecoration(
+                          hintText: 'alumno.123@umb.com',
+                          isDense: true,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('Contraseña', style: TextStyle(fontSize: 13)),
+                          // CONEXIÓN A LA PANTALLA DE RECUPERAR CONTRASEÑA
+                          InkWell(
+                            onTap: () {
+                              Navigator.pushNamed(context, '/forgot-password');
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF265C42),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: const Text(
+                                '¿La olvidaste?',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        obscureText: true,
+                        decoration: InputDecoration(
+                          hintText: 'Ingresa tu contraseña',
+                          isDense: true,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Checkbox(
+                            value: _rememberMe,
+                            activeColor: const Color(0xFF265C42),
+                            onChanged: (val) => setState(() => _rememberMe = val!),
+                          ),
+                          const Text(
+                            'Mantener mi sesión iniciada',
+                            style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 44,
+                        child: ElevatedButton(
+                          onPressed: () {},
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF265C42),
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          child: const Text('Iniciar sesión'),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      // CONEXIÓN A SOLICITA TU ACCESO
+                      Center(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text(
+                              '¿Todavía no tienes una cuenta? ',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF64748B),
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                            InkWell(
+                              onTap: () {
+                                Navigator.pushNamed(context, '/request-account');
+                              },
+                              child: const Text(
+                                'Solicita tu acceso',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF265C42),
+                                  decoration: TextDecoration.underline,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRoleButton(String label, IconData icon) {
+    final isSelected = _selectedRole == label;
+    return Expanded(
+      child: InkWell(
+        onTap: () => setState(() => _selectedRole = label),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected ? const Color(0xFF265C42).withOpacity(0.08) : Colors.white,
+            border: Border.all(
+              color: isSelected ? const Color(0xFF265C42) : const Color(0xFFCBD5E1),
+            ),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, size: 18, color: const Color(0xFF265C42)),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: const TextStyle(fontSize: 11, color: Color(0xFF1E4D36)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
