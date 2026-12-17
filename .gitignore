@@ -85,3 +85,17 @@ Desktop.ini
 *.tmp
 temp/
 logs/
+
+# Configuraciones privadas de ASP.NET
+appsettings.json
+appsettings.*.json
+!appsettings.example.json
+!appsettings.*.example.json
+
+# Capturas y vistas previas de desarrollo
+flutter_*.png
+preview_admin.dart
+preview_tutor.dart
+
+# Archivos de claves de Data Protection
+DataProtection-Keys/

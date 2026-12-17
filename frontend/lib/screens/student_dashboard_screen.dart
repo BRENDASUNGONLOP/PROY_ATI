@@ -1,3 +1,4 @@
+import '../services/auth_service.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -13,9 +14,7 @@ class StudentDashboardScreen extends StatelessWidget {
 
   void _pendiente(BuildContext context, String modulo) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$modulo: módulo pendiente de integración'),
-      ),
+      SnackBar(content: Text('$modulo: módulo pendiente de integración')),
     );
   }
 
@@ -66,25 +65,19 @@ class StudentDashboardScreen extends StatelessWidget {
                       builder: (context, constraints) {
                         if (constraints.maxWidth >= 1000) {
                           return Row(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const SizedBox(width: 39),
                               Expanded(
                                 flex: 5,
-                                child:_buildAcademicSection(context),
-
+                                child: _buildAcademicSection(context),
                               ),
                               const SizedBox(width: 80),
                               Expanded(
                                 flex: 5,
                                 child: Padding(
-                                  padding: const EdgeInsets.only(
-                                    top: 102,
-                                  ),
-                                  child: Center(
-                                    child: _buildAtiCard(context),
-                                  ),
+                                  padding: const EdgeInsets.only(top: 102),
+                                  child: Center(child: _buildAtiCard(context)),
                                 ),
                               ),
                               const SizedBox(width: 40),
@@ -94,7 +87,7 @@ class StudentDashboardScreen extends StatelessWidget {
 
                         return Column(
                           children: [
-                           _buildAcademicSection(context),
+                            _buildAcademicSection(context),
 
                             const SizedBox(height: 32),
                             _buildAtiCard(context),
@@ -117,10 +110,7 @@ class StudentDashboardScreen extends StatelessWidget {
     return Container(
       width: double.infinity,
       color: verde,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 24,
-        vertical: 16,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final brand = Text(
@@ -135,7 +125,7 @@ class StudentDashboardScreen extends StatelessWidget {
           final navigation = [
             _navButton(
               'Mi horario',
-              () => Navigator.pushNamed(context, '/mi-horario')
+              () => Navigator.pushNamed(context, '/mi-horario'),
             ),
             _navButton(
               'Mis actividades',
@@ -143,14 +133,15 @@ class StudentDashboardScreen extends StatelessWidget {
             ),
             _navButton(
               'Buscar tutor',
-              () => Navigator.pushNamed(context, '/buscar-tutor')
+              () => Navigator.pushNamed(context, '/buscar-tutor'),
             ),
             _navButton(
               'Consultar ATI',
-              () => Navigator.pushNamed(context, '/consulta-ati')
+              () => Navigator.pushNamed(context, '/consulta-ati'),
             ),
             ElevatedButton(
               onPressed: () {
+                AuthService.instance.logout();
                 Navigator.pushNamedAndRemoveUntil(
                   context,
                   '/login',
@@ -181,22 +172,12 @@ class StudentDashboardScreen extends StatelessWidget {
               children: [
                 brand,
                 const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: navigation,
-                ),
+                Wrap(spacing: 8, runSpacing: 8, children: navigation),
               ],
             );
           }
 
-          return Row(
-            children: [
-              brand,
-              const Spacer(),
-              ...navigation,
-            ],
-          );
+          return Row(children: [brand, const Spacer(), ...navigation]);
         },
       ),
     );
@@ -207,43 +188,34 @@ class StudentDashboardScreen extends StatelessWidget {
       onPressed: onPressed,
       style: TextButton.styleFrom(
         foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       ),
       child: Text(
         label,
-        style: GoogleFonts.inter(
-          fontSize: 14,
-          fontWeight: FontWeight.w900,
-        ),
+        style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w900),
       ),
     );
   }
 
   // Sección de progreso y recomendaciones.
   Widget _buildAcademicSection(BuildContext context) {
-  return Column(
-    children: [
-      MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            Navigator.pushNamed(
-              context,
-              '/progreso-academico',
-            );
-          },
-          child: _buildProgressCard(),
+    return Column(
+      children: [
+        MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              Navigator.pushNamed(context, '/progreso-academico');
+            },
+            child: _buildProgressCard(),
+          ),
         ),
-      ),
-      const SizedBox(height: 40),
-      _buildRecommendationCard(),
-    ],
-  );
-}
+        const SizedBox(height: 40),
+        _buildRecommendationCard(),
+      ],
+    );
+  }
 
   Widget _buildProgressCard() {
     return Container(
@@ -311,9 +283,7 @@ class StudentDashboardScreen extends StatelessWidget {
               child: const LinearProgressIndicator(
                 value: 0.75,
                 backgroundColor: Color(0xFFD9D9D9),
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  verde,
-                ),
+                valueColor: AlwaysStoppedAnimation<Color>(verde),
               ),
             ),
           ),
@@ -374,13 +344,10 @@ class StudentDashboardScreen extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
           onTap: () {
-  Navigator.pushNamed(context, '/consulta-ati');
-},
+            Navigator.pushNamed(context, '/consulta-ati');
+          },
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 24,
-              vertical: 26,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 26),
             child: Column(
               children: [
                 Text(

@@ -1,4 +1,7 @@
-﻿import 'package:flutter/material.dart';
+import '../services/auth_service.dart';
+
+import 'package:flutter/material.dart';
+
 import '../widgets/left_branding_panel.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -11,6 +14,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   String _selectedRole = 'Estudiante';
   bool _rememberMe = false;
+  bool _isLoading = false;
 
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -22,34 +26,82 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _iniciarSesion() {
-    if (_selectedRole != 'Estudiante') {
+  Future<void> _iniciarSesion() async {
+    if (_isLoading) return;
+
+    final correo = _emailController.text.trim();
+    final password = _passwordController.text;
+    final auth = AuthService.instance;
+
+    final rolSeleccionado = _selectedRole == 'Tutor profesor'
+        ? 'Tutor'
+        : _selectedRole;
+
+    if (correo.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Este rol esta pendiente de integracion.'),
-        ),
+        const SnackBar(content: Text('Ingresa tu correo y contraseña.')),
       );
       return;
     }
 
-    final correo = _emailController.text.trim();
-    final password = _passwordController.text;
+    setState(() => _isLoading = true);
 
-    if (correo == 'demo@ati.example' &&
-        password == 'DemoATI2026') {
+    try {
+      final sesion = await auth.login(correo: correo, password: password);
+
+      if (!mounted) {
+        auth.logout();
+        return;
+      }
+
+      if (sesion.rol != rolSeleccionado) {
+        auth.logout();
+
+        throw const AuthException(
+          'Tu cuenta no corresponde al tipo de acceso seleccionado.',
+        );
+      }
+
+      final rutas = {
+        'Estudiante': '/student-dashboard',
+        'Tutor': '/tutor-dashboard',
+        'Administrador': '/admin-dashboard',
+      };
+
+      final destino = rutas[sesion.rol];
+
+      if (destino == null) {
+        auth.logout();
+        throw const AuthException('Rol no autorizado.');
+      }
+
       _passwordController.clear();
 
-      Navigator.pushReplacementNamed(
-        context,
-        '/student-dashboard',
+      Navigator.pushNamedAndRemoveUntil(context, destino, (route) => false);
+    } on AuthException catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.mensaje),
+          backgroundColor: const Color(0xFF800020),
+        ),
       );
-    } else {
+    } catch (_) {
+      auth.logout();
+
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Credenciales de demostracion incorrectas.'),
+          content: Text('Ocurrió un error al iniciar sesión.'),
           backgroundColor: Color(0xFF800020),
         ),
       );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -70,16 +122,17 @@ class _LoginScreenState extends State<LoginScreen> {
               // Panel Izquierdo reutilizado
               const Expanded(
                 flex: 11,
-                child: LeftBrandingPanel(
-                  badgeText: 'ESPACIO DE APRENDIZAJE',
-                ),
+                child: LeftBrandingPanel(badgeText: 'ESPACIO DE APRENDIZAJE'),
               ),
 
               // Panel Derecho (Login)
               Expanded(
                 flex: 10,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 32),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 48,
+                    vertical: 32,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -105,7 +158,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 8),
                       const Text(
                         'Ingresa tus datos para continuar con tus consultas.',
-                        style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
+                        style: TextStyle(
+                          color: Color(0xFF64748B),
+                          fontSize: 13,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       const Text(
@@ -121,13 +177,22 @@ class _LoginScreenState extends State<LoginScreen> {
                         children: [
                           _buildRoleButton('Estudiante', Icons.school_outlined),
                           const SizedBox(width: 8),
-                          _buildRoleButton('Tutor profesor', Icons.person_outline),
+                          _buildRoleButton(
+                            'Tutor profesor',
+                            Icons.person_outline,
+                          ),
                           const SizedBox(width: 8),
-                          _buildRoleButton('Administrador', Icons.shield_outlined),
+                          _buildRoleButton(
+                            'Administrador',
+                            Icons.shield_outlined,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 16),
-                      const Text('Correo electrónico', style: TextStyle(fontSize: 13)),
+                      const Text(
+                        'Correo electrónico',
+                        style: TextStyle(fontSize: 13),
+                      ),
                       const SizedBox(height: 6),
                       TextField(
                         controller: _emailController,
@@ -143,7 +208,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Contraseña', style: TextStyle(fontSize: 13)),
+                          const Text(
+                            'Contraseña',
+                            style: TextStyle(fontSize: 13),
+                          ),
                           // CONEXIÓN A LA PANTALLA DE RECUPERAR CONTRASEÑA
                           InkWell(
                             onTap: () {
@@ -188,11 +256,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           Checkbox(
                             value: _rememberMe,
                             activeColor: const Color(0xFF265C42),
-                            onChanged: (val) => setState(() => _rememberMe = val!),
+                            onChanged: null,
                           ),
                           const Text(
                             'Mantener mi sesión iniciada',
-                            style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF64748B),
+                            ),
                           ),
                         ],
                       ),
@@ -201,7 +272,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         width: double.infinity,
                         height: 44,
                         child: ElevatedButton(
-                          onPressed: _iniciarSesion,
+                          onPressed: _isLoading ? null : _iniciarSesion,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF265C42),
                             foregroundColor: Colors.white,
@@ -209,7 +280,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                           ),
-                          child: const Text('Iniciar sesión (Demo)'),
+                          child: Text(
+                            _isLoading
+                                ? 'Iniciando sesión...'
+                                : 'Iniciar sesión',
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -228,7 +303,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             InkWell(
                               onTap: () {
-                                Navigator.pushNamed(context, '/request-account');
+                                Navigator.pushNamed(
+                                  context,
+                                  '/request-account',
+                                );
                               },
                               child: const Text(
                                 'Solicita tu acceso',
@@ -258,13 +336,17 @@ class _LoginScreenState extends State<LoginScreen> {
     final isSelected = _selectedRole == label;
     return Expanded(
       child: InkWell(
-        onTap: () => setState(() => _selectedRole = label),
+        onTap: _isLoading ? null : () => setState(() => _selectedRole = label),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFF265C42).withOpacity(0.08) : Colors.white,
+            color: isSelected
+                ? const Color(0xFF265C42).withOpacity(0.08)
+                : Colors.white,
             border: Border.all(
-              color: isSelected ? const Color(0xFF265C42) : const Color(0xFFCBD5E1),
+              color: isSelected
+                  ? const Color(0xFF265C42)
+                  : const Color(0xFFCBD5E1),
             ),
             borderRadius: BorderRadius.circular(8),
           ),

@@ -1,0 +1,19 @@
+
+# Archivos generados por .NET
+bin/
+obj/
+
+# Configuración local y secretos
+appsettings.*.local.json
+secrets.json
+
+# Archivos temporales
+*.user
+*.suo
+
+# Carpetas de Visual Studio
+.vs/
+
+# Sistema operativo
+Thumbs.db
+.DS_Store
